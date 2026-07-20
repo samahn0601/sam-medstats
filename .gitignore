@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# 학생이 실제 데이터로 만든 분석 폴더의 원자료·비공개 파일 (실수 커밋 방지)
+**/analysis/raw/
+**/analysis/data.local/
+*.local.csv
+
+.DS_Store

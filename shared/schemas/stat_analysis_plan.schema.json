@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sam-ai/stat-analysis-plan/v1.0",
+  "title": "Sam AI Statistical Analysis Plan",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema",
+    "status",
+    "analysis_level",
+    "research_question",
+    "study_design",
+    "analyses",
+    "missing_data_policy",
+    "multiplicity_policy",
+    "clinical_interpretation_owner"
+  ],
+  "properties": {
+    "schema": {"const": "sam-ai/stat-analysis/v1.0"},
+    "status": {"enum": ["draft", "ready_for_approval"]},
+    "analysis_level": {"enum": ["L1", "L2", "L3"]},
+    "research_question": {"type": "string", "minLength": 3},
+    "study_design": {"type": "string", "minLength": 2},
+    "population": {"type": "string"},
+    "primary_outcome": {"type": "string"},
+    "group_column": {"type": "string"},
+    "id_column": {"type": "string"},
+    "missing_data_policy": {"type": "string", "minLength": 3},
+    "multiplicity_policy": {"type": "string", "minLength": 3},
+    "sensitivity_analyses": {
+      "type": "array",
+      "items": {"type": ["string", "object"]}
+    },
+    "clinical_interpretation_owner": {"type": "string", "minLength": 3},
+    "amendments": {"type": "array", "items": {"type": "object"}},
+    "analyses": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["analysis_id", "kind"],
+        "properties": {
+          "analysis_id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{1,63}$"
+          },
+          "kind": {"type": "string", "minLength": 3},
+          "label": {"type": "string"}
+        },
+        "allOf": [
+          {
+            "if": {"properties": {"kind": {"const": "descriptive"}}},
+            "then": {
+              "required": ["columns"],
+              "properties": {
+                "columns": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+                "group_column": {"type": "string"}
+              }
+            }
+          },
+          {
+            "if": {"properties": {"kind": {"const": "mean_change"}}},
+            "then": {
+              "required": ["baseline", "followup", "group_column"],
+              "properties": {
+                "baseline": {"type": "string"},
+                "followup": {"type": "string"},
+                "group_column": {"type": "string"},
+                "comparison_group": {},
+                "reference_group": {}
+              }
+            }
+          },
+          {
+            "if": {"properties": {"kind": {"const": "binary_group"}}},
+            "then": {
+              "required": ["outcome", "group_column"],
+              "properties": {
+                "outcome": {"type": "string"},
+                "group_column": {"type": "string"},
+                "comparison_group": {},
+                "reference_group": {}
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {"enum": ["linear_regression", "logistic_regression"]}
+              }
+            },
+            "then": {
+              "required": ["outcome", "predictors"],
+              "properties": {
+                "outcome": {"type": "string"},
+                "predictors": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {"type": "string"}
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

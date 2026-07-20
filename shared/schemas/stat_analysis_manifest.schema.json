@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sam-ai/stat-analysis-manifest/v1.0",
+  "title": "Sam AI Statistical Analysis Reproducibility Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "packaged_at",
+    "project_id",
+    "dataset_sha256",
+    "plan_sha256",
+    "results_payload_sha256",
+    "runner_sha256",
+    "validation_verdict",
+    "software",
+    "raw_data_included",
+    "artifacts"
+  ],
+  "properties": {
+    "schema": {"const": "sam-ai/stat-analysis/v1.0"},
+    "packaged_at": {"type": "string"},
+    "project_id": {"type": "string", "minLength": 1},
+    "dataset_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "plan_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "results_payload_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "runner_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "validation_verdict": {"const": "PASS"},
+    "software": {"type": "object", "minProperties": 3},
+    "raw_data_included": {"const": false},
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "sha256"],
+        "properties": {
+          "path": {"type": "string", "minLength": 1},
+          "sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+        }
+      }
+    }
+  }
+}
